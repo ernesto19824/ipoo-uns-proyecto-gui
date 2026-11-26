@@ -1,0 +1,238 @@
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+
+import java.awt.*;
+import java.awt.event.*;
+
+public class GUIPincel extends JFrame{
+    
+    //Atributos de la aplicación
+    private MatrizColor matriz;
+    private ColorRGB nuevoColor;
+    
+    //Objetos Gráficos
+    //BOTONES
+    private JButton boton;   
+    private JButton [][] botonMatriz;
+    private JCheckBox  consultar;
+    
+    //ETIQUETAS
+    private JLabel etiquetaRojo;
+    private JLabel etiquetaVerde;
+    private JLabel etiquetaAzul; 
+    
+    //CAMPOS DE TEXTO
+    private JTextField rojo;
+    private JTextField verde;
+    private JTextField azul;
+    
+    //PANELES
+    private JPanel panelMenu;
+    private JPanel panelMatriz;   
+
+    //
+    private JPanel panelContainerControlColor;
+    private JPanel panelContainerBoton;
+    private JPanel panelColores;
+    private JPanel panelControlColor;
+    
+    public GUIPincel(MatrizColor c){
+        super("Pincel de IPOO");
+        
+        matriz=c;
+        nuevoColor= new ColorRGB(0,0,0);
+
+        setSize(700, 600);
+        
+        getContentPane().setLayout(new BorderLayout()); 
+        
+        inicializarPanelMenu();
+        inicializarPanelMatriz();
+
+        //Agrego cada panel al panel de contenido
+        //getContentPane().add(panelMatriz, BorderLayout.NORTH);
+       // getContentPane().add(panelMenu, BorderLayout.SOUTH);
+        
+        setVisible(true);
+        setResizable(false);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+    }
+
+    
+    private void inicializarPanelMatriz(){
+        panelMatriz = new JPanel();
+        panelMatriz.setLayout(new GridLayout(matriz.cantFilas(), matriz.cantColumnas()));
+        panelMatriz.setBorder(new EmptyBorder(80, 15, 15, 15));
+
+        OyenteMatriz oyente = new OyenteMatriz();
+        OyenteBotonCheckBox oyenteCheckBox = new OyenteBotonCheckBox();
+        
+        consultar.addActionListener(oyenteCheckBox);
+        
+        botonMatriz = new JButton[matriz.cantFilas()][matriz.cantColumnas()];
+        for(int f=0; f<matriz.cantFilas(); f++){
+            for(int c=0; c<matriz.cantColumnas(); c++){
+                botonMatriz[f][c] = new JButton();
+                botonMatriz[f][c].setPreferredSize(new Dimension(50, 30));
+                
+                botonMatriz[f][c].setActionCommand(f+"-"+c);
+                botonMatriz[f][c].addActionListener(oyente);
+            
+                botonMatriz[f][c].setBackground(Color.WHITE);
+                matriz.establecerColor(f, c, new ColorRGB(255, 255, 255));
+                panelMatriz.add(botonMatriz[f][c]);
+            }
+        }
+
+        getContentPane().add(panelMatriz, BorderLayout.NORTH);
+    }
+    
+
+    
+
+    private void inicializarPanelMenu(){
+        //panel coloes
+    
+        panelColores = new JPanel();
+        panelColores.setLayout(new GridLayout(3, 2, 5, 5));
+
+        etiquetaRojo = new JLabel("Rojo");
+        etiquetaRojo.setBorder(BorderFactory.createEmptyBorder(0,10,0,10));
+        rojo = new JTextField(3);
+        rojo.setText("0");
+
+        etiquetaVerde = new JLabel("Verde");    
+        etiquetaVerde.setBorder(BorderFactory.createEmptyBorder(0,10,0,10));
+        verde = new JTextField(3);
+        verde.setText("0");
+
+        etiquetaAzul = new JLabel("Azul");
+        etiquetaAzul.setBorder(BorderFactory.createEmptyBorder(0,10,0,10));
+        azul = new JTextField(3);
+        azul.setText("0");
+
+        panelColores.add(etiquetaRojo);
+        panelColores.add(rojo);
+        panelColores.add(etiquetaVerde);
+        panelColores.add(verde);
+        panelColores.add(etiquetaAzul);
+        panelColores.add(azul);
+
+
+
+
+
+        //panel boton
+//------------------------------------------------------------
+
+ 
+
+
+
+
+        boton = new JButton("Confirmar color");
+        boton.addActionListener(new OyenteBotonPincel());
+        consultar = new JCheckBox("Ver RGB");
+
+        panelContainerBoton = new JPanel();
+        panelContainerBoton.setLayout(new FlowLayout());
+        panelContainerBoton.add(boton);
+        panelContainerBoton.add(consultar);
+
+
+        //panel color
+//------------------------------------------------------------
+
+        panelControlColor = new JPanel();
+        panelControlColor.setLayout(new FlowLayout());
+        panelControlColor.setBackground(Color.BLACK);
+        panelControlColor.setPreferredSize(new Dimension(50, 50));
+
+        panelContainerControlColor = new JPanel();
+        panelContainerControlColor.setLayout(new FlowLayout());
+        panelContainerControlColor.add(panelControlColor, BorderLayout.CENTER);
+
+
+
+        //panel menu
+//------------------------------------------------------------
+
+
+
+        panelMenu = new JPanel();
+        panelMenu.setLayout(new BorderLayout());
+        panelMenu.add(panelColores, BorderLayout.WEST);
+        getContentPane().add(panelMenu, BorderLayout.SOUTH);
+
+        panelMenu.add(panelColores, BorderLayout.WEST);
+        panelMenu.add(panelContainerBoton, BorderLayout.SOUTH);
+        panelMenu.add(panelContainerControlColor, BorderLayout.CENTER);
+    }
+    
+    
+    private class OyenteMatriz implements ActionListener{
+        public void actionPerformed(ActionEvent e){
+            String comando = e.getActionCommand();
+            String[] partes = comando.split("-");
+            int f = Integer.parseInt(partes[0]);
+            int c = Integer.parseInt(partes[1]);
+           
+            ColorRGB colorActual = matriz.obtenerColor(f, c);
+            colorActual.establecerRojo(nuevoColor.obtenerRojo());
+            colorActual.establecerVerde(nuevoColor.obtenerVerde());
+            colorActual.establecerAzul(nuevoColor.obtenerAzul());
+
+            botonMatriz[f][c].setBackground(new Color(nuevoColor.obtenerRojo(), nuevoColor.obtenerVerde(), nuevoColor.obtenerAzul()));
+        }
+    }
+    
+    private class OyenteBotonPincel implements ActionListener{
+        public void actionPerformed(ActionEvent e){
+            //guardar
+            int r = nuevoColor.obtenerRojo();
+            int g = nuevoColor.obtenerVerde();
+            int b = nuevoColor.obtenerAzul();
+
+            //tratamos de etab lce
+            if(!nuevoColor.establecerRojo(Integer.parseInt(rojo.getText())) || !nuevoColor.establecerVerde(Integer.parseInt(verde.getText())) || !nuevoColor.establecerAzul(Integer.parseInt(azul.getText()))){
+                JOptionPane.showMessageDialog(null, "Ingrese valores validos", "Error", JOptionPane.ERROR_MESSAGE);
+                nuevoColor.establecerRojo(r);
+                nuevoColor.establecerVerde(g);
+                nuevoColor.establecerAzul(b);
+
+                rojo.setText(r + "");
+                verde.setText(g + "");
+                azul.setText(b + "" );
+                
+            }
+
+            panelControlColor.setBackground(new Color(nuevoColor.obtenerRojo(), nuevoColor.obtenerVerde(), nuevoColor.obtenerAzul()));
+            
+
+       
+        }
+    }
+    
+    private class OyenteBotonCheckBox implements ActionListener{
+        public void actionPerformed(ActionEvent e){
+            if(consultar.isSelected()){
+                 for(int f=0; f<matriz.cantFilas(); f++){
+                    for(int c=0; c<matriz.cantColumnas(); c++){
+                        botonMatriz[f][c].setEnabled(false);
+                        botonMatriz[f][c].setText(matriz.obtenerColor(f, c).toString());
+                        
+                    }
+                }
+            }
+            else{
+                for(int f=0; f<matriz.cantFilas(); f++){
+                    for(int c=0; c<matriz.cantColumnas(); c++){
+                        botonMatriz[f][c].setEnabled(true);
+                        botonMatriz[f][c].setText("");
+                    }
+                }
+            }
+
+        }
+    } 
+}
